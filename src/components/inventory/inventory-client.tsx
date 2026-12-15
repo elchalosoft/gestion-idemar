@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -25,7 +26,9 @@ import {
   Archive,
   Package,
   MapPin,
+  QrCode,
 } from 'lucide-react'
+
 
 const statusConfig: Record<
   string,
@@ -108,13 +111,20 @@ export function InventoryClient({
             {items.length} artículos registrados en esta dependencia
           </p>
         </div>
-        <NewItemDialog
-          moduleId={module.id}
-          categories={categories}
-          locations={locations}
-        />
+         <div className="flex items-center gap-2">
+          <Button asChild variant="outline" className="h-11 border-slate-300">
+            <Link href="/etiquetas-qr">
+              <QrCode className="w-4 h-4 mr-2 text-[#202630]" />
+              Etiquetas QR
+            </Link>
+          </Button>
+          <NewItemDialog
+            moduleId={module.id}
+            categories={categories}
+            locations={locations}
+          />
+        </div>
       </div>
-
       {/* Buscador y Filtros */}
       <Card className="bg-white border-slate-200">
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-3">

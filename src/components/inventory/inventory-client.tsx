@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { EditItemDialog } from './edit-item-dialog'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
@@ -15,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { NewItemDialog } from './new-item-dialog'
+import { EditItemDialog } from './edit-item-dialog'
 import { StockMovementDialog } from './stock-movement-dialog'
 import {
   Search,
@@ -29,10 +29,7 @@ import {
   MapPin,
   QrCode,
   Pencil,
-  
-} 
-from 'lucide-react'
-
+} from 'lucide-react'
 
 const statusConfig: Record<
   string,
@@ -88,7 +85,6 @@ export function InventoryClient({
   } | null>(null)
   const [editingItem, setEditingItem] = useState<any | null>(null)
 
-
   const filteredItems = items.filter((item) => {
     const matchesSearch =
       item.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -117,24 +113,13 @@ export function InventoryClient({
             {items.length} artículos registrados en esta dependencia
           </p>
         </div>
-         <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <Button asChild variant="outline" className="h-11 border-slate-300">
             <Link href="/etiquetas-qr">
               <QrCode className="w-4 h-4 mr-2 text-[#202630]" />
               Etiquetas QR
             </Link>
           </Button>
-          <Button
-  type="button"
-  variant="outline"
-  size="icon"
-  onClick={() => setEditingItem(item)}
-  className="h-10 w-10 border-slate-300 hover:bg-slate-100 text-[#202630]"
-  title="Editar ficha del artículo"
->
-  <Pencil className="w-4 h-4" />
-</Button>
-
           <NewItemDialog
             moduleId={module.id}
             categories={categories}
@@ -142,6 +127,7 @@ export function InventoryClient({
           />
         </div>
       </div>
+
       {/* Buscador y Filtros */}
       <Card className="bg-white border-slate-200">
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -253,7 +239,7 @@ export function InventoryClient({
                   </CardContent>
                 </div>
 
-                {/* Pie táctil con Stock y botones + / - */}
+                {/* Pie táctil con Stock y botones Editar, + / - */}
                 <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
                   <div>
                     <span className="text-xs text-[#697586] block">Stock disponible</span>
@@ -271,6 +257,16 @@ export function InventoryClient({
 
                   {item.status !== 'dado_de_baja' && (
                     <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setEditingItem(item)}
+                        className="h-10 w-10 border-slate-300 hover:bg-slate-100 text-[#202630]"
+                        title="Editar ficha del artículo"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </Button>
                       <Button
                         type="button"
                         variant="outline"
@@ -307,12 +303,14 @@ export function InventoryClient({
         type={movementModal?.type ?? 'entrada'}
         onClose={() => setMovementModal(null)}
       />
+
+      {/* Modal de Edición de Artículo */}
       <EditItemDialog
-  item={editingItem}
-  categories={categories}
-  locations={locations}
-  onClose={() => setEditingItem(null)}
-/>
+        item={editingItem}
+        categories={categories}
+        locations={locations}
+        onClose={() => setEditingItem(null)}
+      />
     </div>
   )
 }

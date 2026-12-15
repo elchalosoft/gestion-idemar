@@ -15,5 +15,16 @@ export default async function EtiquetasQrPage() {
     .neq('status', 'dado_de_baja')
     .order('code', { ascending: true })
 
-  return <QrLabelsClient items={items ?? []} baseUrl={baseUrl} />
+  const formattedItems = (items ?? []).map((item: any) => ({
+    id: item.id,
+    code: item.code,
+    name: item.name,
+    brand: item.brand,
+    model: item.model,
+    locations: Array.isArray(item.locations)
+      ? item.locations[0] ?? null
+      : item.locations ?? null,
+  }))
+
+  return <QrLabelsClient items={formattedItems} baseUrl={baseUrl} />
 }

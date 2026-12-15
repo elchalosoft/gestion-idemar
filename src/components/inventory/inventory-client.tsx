@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { EditItemDialog } from './edit-item-dialog'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
@@ -27,7 +28,10 @@ import {
   Package,
   MapPin,
   QrCode,
-} from 'lucide-react'
+  Pencil,
+  
+} 
+from 'lucide-react'
 
 
 const statusConfig: Record<
@@ -82,6 +86,8 @@ export function InventoryClient({
     item: any
     type: 'entrada' | 'salida'
   } | null>(null)
+  const [editingItem, setEditingItem] = useState<any | null>(null)
+
 
   const filteredItems = items.filter((item) => {
     const matchesSearch =
@@ -118,6 +124,17 @@ export function InventoryClient({
               Etiquetas QR
             </Link>
           </Button>
+          <Button
+  type="button"
+  variant="outline"
+  size="icon"
+  onClick={() => setEditingItem(item)}
+  className="h-10 w-10 border-slate-300 hover:bg-slate-100 text-[#202630]"
+  title="Editar ficha del artículo"
+>
+  <Pencil className="w-4 h-4" />
+</Button>
+
           <NewItemDialog
             moduleId={module.id}
             categories={categories}
@@ -290,6 +307,12 @@ export function InventoryClient({
         type={movementModal?.type ?? 'entrada'}
         onClose={() => setMovementModal(null)}
       />
+      <EditItemDialog
+  item={editingItem}
+  categories={categories}
+  locations={locations}
+  onClose={() => setEditingItem(null)}
+/>
     </div>
   )
 }

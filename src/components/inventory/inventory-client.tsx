@@ -110,6 +110,7 @@ export function InventoryClient({
   return (
     <div className="space-y-6">
       {/* Encabezado */}
+      {/* Encabezado */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#202630]">
@@ -120,20 +121,7 @@ export function InventoryClient({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-  <QrScannerDialog onScanSuccess={(code) => setSearch(code)} />
-  <Button asChild variant="outline" className="h-11 border-slate-300">
-    <Link href="/etiquetas-qr">
-      <QrCode className="w-4 h-4 mr-2 text-[#202630]" />
-      Etiquetas QR
-    </Link>
-  </Button>
-  <NewItemDialog
-    moduleId={module.id}
-    categories={categories}
-    locations={locations}
-  />
-</div>
-        <div className="flex items-center gap-2">
+          <QrScannerDialog onScanSuccess={(code) => setSearch(code)} />
           <Button asChild variant="outline" className="h-11 border-slate-300">
             <Link href="/etiquetas-qr">
               <QrCode className="w-4 h-4 mr-2 text-[#202630]" />
@@ -147,7 +135,6 @@ export function InventoryClient({
           />
         </div>
       </div>
-
       {/* Buscador y Filtros */}
       <Card className="bg-white border-slate-200">
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-3">

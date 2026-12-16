@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -22,20 +22,48 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { PlusCircle, Loader2, AlertCircle } from 'lucide-react'
+import { PlusCircle, Loader2, AlertCircle, Camera, ImagePlus } from 'lucide-react'
 
 interface NewItemDialogProps {
   moduleId: string
+  moduleSlug?: string
   categories: { id: string; name: string }[]
   locations: { id: string; name: string }[]
 }
 
-export function NewItemDialog({ moduleId, categories, locations }: NewItemDialogProps) {
+const getPrefixByCategory = (categoryName?: string): string => {
+  if (!categoryName) return 'MUS'
+  const normalized = categoryName.toLowerCase()
+
+  // Categorías de Amplificación y Audio -> AMP-
+  if (
+    normalized.includes('amplif') ||
+    normalized.includes('audio') ||
+    normalized.includes('consola') ||
+    normalized.includes('parlante') ||
+    normalized.includes('monitor') ||
+    normalized.includes('micrófono') ||
+    normalized.includes('microfono') ||
+    normalized.includes('cable')
+  ) {
+    return 'AMP'
+  }
+
+  // Instrumentos y resto de música -> MUS-
+  return 'MUS'
+}
+
+export function NewItemDialog({
+  moduleId,
+  categories,
+  locations,
+}: NewItemDialogProps) {
   const router = useRouter()
   const supabase = createClient()
 
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [generatingCode, setGeneratingCode] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const [code, setCode] = useState('')
@@ -50,6 +78,39 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
   const [description, setDescription] = useState('')
   const [photoFile, setPhotoFile] = useState<File | null>(null)
 
+  // Recalcular el correlativo cada vez que se abre el modal o cambia la categoría
+  useEffect(() => {
+    if (!open) return
+
+    const fetchNextCode = async () => {
+      setGeneratingCode(true)
+      const selectedCat = categories.find((c) => c.id === categoryId)
+      const prefix = getPrefixByCategory(selectedCat?.name)
+
+      const { data } = await supabase
+        .from('items')
+        .select('code')
+        .eq('module_id', moduleId)
+        .ilike('code', `${prefix}-%`)
+
+      let maxNumber = 0
+      if (data && data.length > 0) {
+        data.forEach((row) => {
+          const match = row.code.match(/-(\d+)$/)
+          if (match) {
+            const num = parseInt(match[1], 10)
+            if (num > maxNumber) maxNumber = num
+          }
+        })
+      }
+
+      const nextFormatted = `${prefix}-${String(maxNumber + 1).padStart(3, '0')}`
+      setCode(nextFormatted)
+      setGeneratingCode(false)
+    }
+
+    fetchNextCode()
+  }, [open, categoryId, moduleId, categories, supabase])
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -63,7 +124,7 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
       let photoUrl: string | null = null
 
       if (photoFile) {
-        const fileExt = photoFile.name.split('.').pop()
+        const fileExt = photoFile.name.split('.').pop() || 'jpg'
         const filePath = `${moduleId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`
 
         const { error: uploadError } = await supabase.storage
@@ -112,7 +173,6 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
         if (movError) throw new Error(movError.message)
       }
 
-      setCode('')
       setName('')
       setBrand('')
       setModel('')
@@ -139,7 +199,7 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
         <DialogHeader>
           <DialogTitle className="text-[#202630]">Registrar Nuevo Artículo</DialogTitle>
           <DialogDescription className="text-[#697586]">
-            Ingresa los datos del equipo o insumo para Música y Amplificación
+            El código correlativo se genera automáticamente según el módulo.
           </DialogDescription>
         </DialogHeader>
 
@@ -153,14 +213,15 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="code">Código / QR *</Label>
+              <Label htmlFor="code">
+                Código / QR {generatingCode ? '(Calculando...)' : '(Automático)'} *
+              </Label>
               <Input
                 id="code"
-                placeholder="Ej. MUS-001"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
-                className="h-10 uppercase"
+                className="h-10 uppercase font-mono font-semibold bg-slate-50"
               />
             </div>
             <div className="space-y-1.5">
@@ -275,15 +336,38 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="photo">Fotografía del equipo (opcional)</Label>
-            <Input
-              id="photo"
-              type="file"
-              accept="image/*"
-              onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
-              className="h-10 cursor-pointer"
-            />
+          {/* Captura de foto con cámara o galería */}
+          <div className="space-y-2">
+            <Label>Fotografía del equipo (opcional)</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex items-center justify-center gap-2 h-10 px-3 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-medium text-[#202630] cursor-pointer">
+                <Camera className="w-4 h-4 text-[#E87524]" />
+                <span>Tomar foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                  className="hidden"
+                />
+              </label>
+
+              <label className="flex items-center justify-center gap-2 h-10 px-3 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-[#202630] cursor-pointer">
+                <ImagePlus className="w-4 h-4 text-slate-600" />
+                <span>Subir archivo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {photoFile && (
+              <p className="text-xs text-emerald-700 font-medium truncate">
+                Foto lista: {photoFile.name}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -303,7 +387,7 @@ export function NewItemDialog({ moduleId, categories, locations }: NewItemDialog
             </Button>
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || generatingCode}
               className="bg-[#E87524] hover:bg-[#d16317] text-white"
             >
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

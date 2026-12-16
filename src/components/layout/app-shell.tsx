@@ -53,9 +53,12 @@ export function AppShell({ children, userProfile }: AppShellProps) {
       {/* MENÚ LATERAL (Computadores) */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#202630] text-white">
         <div className="flex items-center gap-3 px-6 h-16 border-b border-slate-700/70">
-          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#E87524]/15">
-            <ShieldCheck className="w-6 h-6 text-[#E87524]" />
-          </div>
+<img
+  src="/logo-idemar.png"
+  alt="IDEMAR"
+  className="w-9 h-9 object-contain rounded-md bg-white/10 p-0.5 shrink-0"
+/>
+
           <div>
             <span className="font-bold text-base tracking-tight">
               Gestión <span className="text-[#E87524]">IDEMAR</span>
@@ -106,7 +109,12 @@ export function AppShell({ children, userProfile }: AppShellProps) {
       {/* ENCABEZADO MÓVIL (Celulares / Tablets) */}
       <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-[#202630] text-white shadow-sm">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-6 h-6 text-[#E87524]" />
+ <img
+  src="/logo-idemar.png"
+  alt="IDEMAR"
+  className="w-7 h-7 object-contain"
+/>
+
           <span className="font-bold text-base">
             Gestión <span className="text-[#E87524]">IDEMAR</span>
           </span>

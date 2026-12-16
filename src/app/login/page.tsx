@@ -69,9 +69,12 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F6F8] px-4">
       {/* Encabezado Institucional */}
       <div className="mb-6 text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#202630] text-white shadow-md mb-3">
-          <ShieldCheck className="w-8 h-8 text-[#E87524]" />
-        </div>
+<img
+  src="/logo-idemar.png"
+  alt="Logo Instituto del Mar"
+  className="w-20 h-20 object-contain mx-auto mb-3 drop-shadow-sm"
+/>
+
         <h1 className="text-2xl font-bold tracking-tight text-[#202630]">
           Gestión <span className="text-[#E87524]">IDEMAR</span>
         </h1>

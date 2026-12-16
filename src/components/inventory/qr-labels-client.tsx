@@ -5,7 +5,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
-import { Printer, Search, CheckSquare, Square, ShieldCheck } from 'lucide-react'
+import { Printer, Search, CheckSquare, Square } from 'lucide-react'
 
 interface QrLabelsClientProps {
   items: {
@@ -137,10 +137,15 @@ export function QrLabelsClient({ items, baseUrl }: QrLabelsClientProps) {
 
                 {/* Datos Institucionales de la Etiqueta */}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#E87524]">
-                    <ShieldCheck className="w-3 h-3 shrink-0" />
-                    <span>IDEMAR · INVENTARIO</span>
-                  </div>
+<div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#E87524]">
+  <img
+    src="/logo-idemar.png"
+    alt="IDEMAR"
+    className="w-4 h-4 object-contain shrink-0"
+  />
+  <span>IDEMAR · INVENTARIO</span>
+</div>
+
                   <div className="font-mono font-extrabold text-base text-[#202630] leading-tight mt-0.5">
                     {item.code}
                   </div>

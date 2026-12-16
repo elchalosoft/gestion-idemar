@@ -25,10 +25,13 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'Gestión IDEMAR · Inventario y Recursos',
   description: 'Sistema institucional modular para inventario, mantenciones y préstamos · Instituto del Mar Capitán Williams',
-  icons: {
-    icon: '/logo-idemar.png',
-    apple: '/logo-idemar.png',
-  },
+icons: {
+  icon: [
+    { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+  ],
+  apple: '/apple-icon.png',
+},
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

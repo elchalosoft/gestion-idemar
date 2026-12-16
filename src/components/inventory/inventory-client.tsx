@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,7 @@ import {
 import { NewItemDialog } from './new-item-dialog'
 import { EditItemDialog } from './edit-item-dialog'
 import { StockMovementDialog } from './stock-movement-dialog'
+import { QrScannerDialog } from './qr-scanner-dialog'
 import {
   Search,
   Plus,
@@ -76,6 +77,11 @@ export function InventoryClient({
   locations,
 }: InventoryClientProps) {
   const [search, setSearch] = useState('')
+  useEffect(() => {
+  const params = new URLSearchParams(window.location.search)
+  const q = params.get('q')
+  if (q) setSearch(q)
+}, [])
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedStatus, setSelectedStatus] = useState('all')
 
@@ -113,6 +119,20 @@ export function InventoryClient({
             {items.length} artículos registrados en esta dependencia
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+  <QrScannerDialog onScanSuccess={(code) => setSearch(code)} />
+  <Button asChild variant="outline" className="h-11 border-slate-300">
+    <Link href="/etiquetas-qr">
+      <QrCode className="w-4 h-4 mr-2 text-[#202630]" />
+      Etiquetas QR
+    </Link>
+  </Button>
+  <NewItemDialog
+    moduleId={module.id}
+    categories={categories}
+    locations={locations}
+  />
+</div>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" className="h-11 border-slate-300">
             <Link href="/etiquetas-qr">
